@@ -41,24 +41,49 @@ console.log('Ocupatedseat',Ocupatedseat);
       [0,3,7,8]             // Row 7
   ]
 
-   //Initialseats[0][1] = 1;
    console.log('Seats iniciales', Initialseats); 
    console.log('Seats ocupados', Ocupatedseats);
 
-   const initialState = () => {
-     Ocupatedseats.forEach((row, rowindex) => {
-      console.log('Fila', row);
-      console.log('Indice de la Fila', rowindex);
-      row.forEach((seatindex) => {
-        Initialseats[rowindex][seatindex] = 1;
-      console.log('Indice del Asiento', seatindex);
-      
-    });
-      
-    });
+   const UpdateSeats = (
+    Initialseats: number[][], 
+    Ocupatedseats: number[][]
+   ): number[][] => {
+    return Initialseats.map((row, rowIndex) =>
+      row.map((seat, seatIndex) =>
+        Ocupatedseats[rowIndex].includes(seatIndex) ? 1 : seat
+      )
+    );
    };
+ 
+   const UpdateSeatsResult = UpdateSeats(Initialseats, Ocupatedseats);
+   console.log('Seats actualizados', UpdateSeatsResult);  
 
-  initialState();
+   const SeatsNomenlature = (
+     Initialseats: number[][],
+     Ocupatedseats: number[][]
+   ): string[][] => {
+     return Initialseats.map((row, rowIndex) =>
+       row.map((seat, seatIndex) =>
+         Ocupatedseats[rowIndex].includes(seatIndex) ? "X" : "L"
+       )
+     );
+   };
+   const SeatsNomenlatureResult = SeatsNomenlature(Initialseats, Ocupatedseats);
+   console.log('Seats nomenclature', SeatsNomenlatureResult);
 
-  console.log('Seats actualizados', Initialseats); 
-//export {}; 
+const agregarCoordenadas = (matriz: string[][]): string[][] => {
+  const columnas = Array.from(
+    { length: matriz[0]?.length ?? 0 },
+    (_valor, indice) => String(indice + 1)
+  );
+
+  const filas = matriz.map((fila, indice) => [
+    String.fromCharCode(65 + indice),
+    ...fila
+  ]);
+
+  return [["", ...columnas], ...filas];
+};
+
+const asientosConCoordenadas = agregarCoordenadas(SeatsNomenlatureResult);
+console.table(asientosConCoordenadas);
