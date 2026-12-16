@@ -39,10 +39,10 @@ console.log('Ocupatedseat',Ocupatedseat);
       [2,5,8,9],            // Row 5
       [1,4,6,],             // Row 6
       [0,3,7,8]             // Row 7
-  ]
+  ];
 
-   console.log('Seats iniciales', Initialseats); 
-   console.log('Seats ocupados', Ocupatedseats);
+      console.log('Initialseats', Initialseats);
+      console.log('Seats ocupados', Ocupatedseats);
 
    const UpdateSeats = (
     Initialseats: number[][], 
@@ -56,7 +56,6 @@ console.log('Ocupatedseat',Ocupatedseat);
    };
  
    const UpdateSeatsResult = UpdateSeats(Initialseats, Ocupatedseats);
-   console.log('Seats actualizados', UpdateSeatsResult);  
 
    const SeatsNomenlature = (
      Initialseats: number[][],
@@ -68,8 +67,7 @@ console.log('Ocupatedseat',Ocupatedseat);
        )
      );
    };
-   const SeatsNomenlatureResult = SeatsNomenlature(Initialseats, Ocupatedseats);
-   console.log('Seats nomenclature', SeatsNomenlatureResult);
+   const AddcoordenatesSeats = SeatsNomenlature(Initialseats, Ocupatedseats);
 
 const agregarCoordenadas = (matriz: string[][]): string[][] => {
   const columnas = Array.from(
@@ -85,5 +83,64 @@ const agregarCoordenadas = (matriz: string[][]): string[][] => {
   return [["", ...columnas], ...filas];
 };
 
-const asientosConCoordenadas = agregarCoordenadas(SeatsNomenlatureResult);
-console.table(asientosConCoordenadas);
+const mostrarMatrizComoTabla = (
+  matriz: (number | string)[][],
+  titulo: string
+): void => {
+  const matrizComoTexto = matriz.map((fila) => fila.map(String));
+  const tablaOrdenada = agregarCoordenadas(matrizComoTexto);
+
+  console.log(titulo);
+  console.table(tablaOrdenada);
+};
+
+const reservarAsiento = (
+  asientos: number[][],
+  fila: number,
+  columna: number
+): number[][] => {
+  return asientos.map((asientosFila, indiceFila) =>
+    asientosFila.map((asiento, indiceColumna) =>
+      indiceFila === fila && indiceColumna === columna ? 1 : asiento
+    )
+  );
+};
+
+// Ejemplo de uso:
+const asientosReservados = reservarAsiento(Initialseats, 3, 3);
+
+console.log("Asientos con reserva", asientosReservados);
+
+const matrizParaValidar = UpdateSeats(Initialseats, Ocupatedseats);
+const filaAReservar = "I".charCodeAt(0) - 65; // H
+const columnaAReservar = 11; // Asiento 7
+const asientoAValidar = matrizParaValidar[filaAReservar]?.[columnaAReservar];
+
+if (asientoAValidar === 1) {
+  throw new RangeError("La fila o columna indicada no existe.");
+}
+
+if (asientoAValidar === Ocupatedseat) {
+  throw new Error(
+    `El asiento ya está ocupado y no puede reservarse.`
+  );
+}
+
+const reservaValidada = reservarAsiento(
+  matrizParaValidar,
+  filaAReservar,
+  columnaAReservar
+);
+
+console.log("Reserva validada", reservaValidada);
+
+mostrarMatrizComoTabla(Initialseats, "Seats iniciales");
+mostrarMatrizComoTabla(Ocupatedseats, "Seats ocupados");
+mostrarMatrizComoTabla(AddcoordenatesSeats, "Seats nomenclature");
+mostrarMatrizComoTabla(UpdateSeatsResult, "Seats actualizados");
+mostrarMatrizComoTabla(asientosReservados, "Asientos con reserva");
+mostrarMatrizComoTabla(reservaValidada, "Reserva validada");
+
+
+
+
