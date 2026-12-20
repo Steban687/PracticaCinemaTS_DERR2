@@ -102,9 +102,26 @@ const reservarAsiento = (
   return asientos.map((asientosFila, indiceFila) =>
     asientosFila.map((asiento, indiceColumna) =>
       indiceFila === fila && indiceColumna === columna ? 1 : asiento
+  
     )
   );
 };
+
+const cancelarReserva = (
+  asientos: number[][],
+  fila: number,
+  columna: number
+): number[][] => {
+  return asientos.map((asientosFila, indiceFila) =>
+    asientosFila.map((asiento, indiceColumna) =>
+      indiceFila === fila && indiceColumna === columna ? 0 : asiento
+    )
+  );
+};
+
+console.log("Cancelación de reserva");
+const asientosCancelados = cancelarReserva(Initialseats, 3, 3);
+console.log("Asientos con reserva cancelada", asientosCancelados);
 
 // Ejemplo de uso:
 const asientosReservados = reservarAsiento(Initialseats, 3, 3);
@@ -115,12 +132,13 @@ const matrizParaValidar = UpdateSeats(Initialseats, Ocupatedseats);
 const filaAReservar = "I".charCodeAt(0) - 65; // H
 const columnaAReservar = 11; // Asiento 7
 const asientoAValidar = matrizParaValidar[filaAReservar]?.[columnaAReservar];
+const cancelación = cancelarReserva(matrizParaValidar, filaAReservar, columnaAReservar);
 
 if (asientoAValidar === 1) {
   throw new RangeError("La fila o columna indicada no existe.");
 }
 
-if (asientoAValidar === Ocupatedseat) {
+if (asientoAValidar === 1) {
   throw new Error(
     `El asiento ya está ocupado y no puede reservarse.`
   );
@@ -133,6 +151,7 @@ const reservaValidada = reservarAsiento(
 );
 
 console.log("Reserva validada", reservaValidada);
+console.log("Cancelación de reserva", cancelación);
 
 mostrarMatrizComoTabla(Initialseats, "Seats iniciales");
 mostrarMatrizComoTabla(Ocupatedseats, "Seats ocupados");
@@ -140,7 +159,67 @@ mostrarMatrizComoTabla(AddcoordenatesSeats, "Seats nomenclature");
 mostrarMatrizComoTabla(UpdateSeatsResult, "Seats actualizados");
 mostrarMatrizComoTabla(asientosReservados, "Asientos con reserva");
 mostrarMatrizComoTabla(reservaValidada, "Reserva validada");
+mostrarMatrizComoTabla(cancelación, "Cancelación de reserva");  
 
 
+// Copiado de Slack
 
+if (typeof document !== "undefined"){
+  const contenedor = document.querySelector<HTMLDivElement>("#sala");
+  const mensaje = document.querySelector<HTMLParagraphElement>("#mensaje");
+  let sala = UpdateSeats(Initialseats, Ocupatedseats);
 
+  const crearEtiqueta = (texto: string): HTMLSpanElement =>{
+    const etiqueta = document.createElement("span");
+    etiqueta.textContent = texto;
+    etiqueta.className = "self-center font-semibold";
+    return etiqueta;
+  };
+
+  const pintarSala = (): void =>{
+    if(!contenedor) return;
+    contenedor.replaceChildren();
+
+    contenedor.append(crearEtiqueta(""));
+    sala[0]?.forEach((_, c)=> contenedor.append(crearEtiqueta(String(c + 1))))
+
+    sala.forEach((fila, f)=>{
+      const letra = String.fromCharCode(65 + f);
+      contenedor.append(crearEtiqueta(letra));
+
+      fila.forEach((asiento, c)=>{
+        const ocupado = asiento === 1 ;
+        const cancelado = asiento === 2;
+        const boton = document.createElement("button")
+        boton.type = "button"
+        boton.textContent = ocupado ? "X" : cancelado ? "C" : "L";
+        boton.disabled = false;
+        boton.ariaLabel = `Asiento ${letra}${c+1}, ${ocupado ? "ocupado" : cancelado ? "cancelado" : "libre"}`
+        boton.className = ocupado ?
+        "aspect-square rounded bg-slate-300 text-slate-500"
+        : cancelado ?
+        "aspect-square rounded bg-yellow-300 text-yellow-800"
+        : "aspect-square cursor-pointer rounded bg-emerald-500 text-white hover:bg-emerald-700"
+   
+        boton.addEventListener("click", ()=> {
+          sala = reservarAsiento(sala, f, c);
+          if (mensaje) mensaje.textContent = `Reservaste el asiento ${letra}${c+1}.`;
+          pintarSala();
+        });
+
+        boton.addEventListener("dblclick", () => {
+          sala = cancelarReserva(sala, f, c);
+
+          if (mensaje) {
+            mensaje.textContent = `Liberaste el asiento ${letra}${c + 1}.`;
+          }
+
+  pintarSala();
+});
+
+contenedor.append(boton);
+      });
+    });
+  };
+  pintarSala();
+}
