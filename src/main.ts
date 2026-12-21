@@ -119,9 +119,6 @@ const cancelarReserva = (
   );
 };
 
-console.log("Cancelación de reserva");
-const asientosCancelados = cancelarReserva(Initialseats, 3, 3);
-console.log("Asientos con reserva cancelada", asientosCancelados);
 
 // Ejemplo de uso:
 const asientosReservados = reservarAsiento(Initialseats, 3, 3);
@@ -133,17 +130,6 @@ const filaAReservar = "I".charCodeAt(0) - 65; // H
 const columnaAReservar = 11; // Asiento 7
 const asientoAValidar = matrizParaValidar[filaAReservar]?.[columnaAReservar];
 const cancelación = cancelarReserva(matrizParaValidar, filaAReservar, columnaAReservar);
-
-if (asientoAValidar === 1) {
-  throw new RangeError("La fila o columna indicada no existe.");
-}
-
-if (asientoAValidar === 1) {
-  throw new Error(
-    `El asiento ya está ocupado y no puede reservarse.`
-  );
-}
-
 const reservaValidada = reservarAsiento(
   matrizParaValidar,
   filaAReservar,
@@ -164,46 +150,86 @@ mostrarMatrizComoTabla(cancelación, "Cancelación de reserva");
 
 // Copiado de Slack
 
-if (typeof document !== "undefined"){
+if (typeof document !== "undefined") {
   const contenedor = document.querySelector<HTMLDivElement>("#sala");
   const mensaje = document.querySelector<HTMLParagraphElement>("#mensaje");
   let sala = UpdateSeats(Initialseats, Ocupatedseats);
 
-  const crearEtiqueta = (texto: string): HTMLSpanElement =>{
+  const crearEtiqueta = (texto: string): HTMLSpanElement => {
     const etiqueta = document.createElement("span");
     etiqueta.textContent = texto;
     etiqueta.className = "self-center font-semibold";
     return etiqueta;
   };
 
-  const pintarSala = (): void =>{
-    if(!contenedor) return;
+  const pintarSala = (): void => {
+    if (!contenedor) return;
     contenedor.replaceChildren();
 
     contenedor.append(crearEtiqueta(""));
-    sala[0]?.forEach((_, c)=> contenedor.append(crearEtiqueta(String(c + 1))))
+    sala[0]?.forEach((_, c) =>
+      contenedor.append(crearEtiqueta(String(c + 1)))
+    );
 
-    sala.forEach((fila, f)=>{
+    sala.forEach((fila, f) => {
       const letra = String.fromCharCode(65 + f);
       contenedor.append(crearEtiqueta(letra));
 
-      fila.forEach((asiento, c)=>{
-        const ocupado = asiento === 1 ;
+      fila.forEach((asiento, c) => {
+        const ocupado = asiento === 1;
         const cancelado = asiento === 2;
-        const boton = document.createElement("button")
-        boton.type = "button"
+        const boton = document.createElement("button");
+
+        boton.type = "button";
         boton.textContent = ocupado ? "X" : cancelado ? "C" : "L";
         boton.disabled = false;
-        boton.ariaLabel = `Asiento ${letra}${c+1}, ${ocupado ? "ocupado" : cancelado ? "cancelado" : "libre"}`
-        boton.className = ocupado ?
-        "aspect-square rounded bg-slate-300 text-slate-500"
-        : cancelado ?
-        "aspect-square rounded bg-yellow-300 text-yellow-800"
-        : "aspect-square cursor-pointer rounded bg-emerald-500 text-white hover:bg-emerald-700"
-   
-        boton.addEventListener("click", ()=> {
+        boton.ariaLabel =
+          `Asiento ${letra}${c + 1}, ` +
+          `${ocupado ? "ocupado" : cancelado ? "cancelado" : "libre"}`;
+        boton.className = ocupado
+          ? "aspect-square rounded bg-slate-300 text-slate-500"
+          : cancelado
+            ? "aspect-square rounded bg-yellow-300 text-yellow-800"
+            : "aspect-square cursor-pointer rounded bg-emerald-500 text-white hover:bg-emerald-700";
+
+        boton.addEventListener("click", () => {
+          if (ocupado) {
+            return;
+          }
+
           sala = reservarAsiento(sala, f, c);
-          if (mensaje) mensaje.textContent = `Reservaste el asiento ${letra}${c+1}.`;
+
+          const puestosDisponibles: string[] = [];
+          const puestoIzquierdo = sala[f]?.[c - 1];
+          const puestoDerecho = sala[f]?.[c + 1];
+
+          if (puestoIzquierdo === 0) {
+            puestosDisponibles.push(`${letra}${c}`);
+          }
+
+          if (puestoDerecho === 0) {
+            puestosDisponibles.push(`${letra}${c + 2}`);
+          }
+
+          if (mensaje) {
+            const mensajeReserva =
+              `Reservaste el asiento ${letra}${c + 1}.`;
+
+            if (puestosDisponibles.length === 1) {
+              mensaje.textContent =
+                `${mensajeReserva} El puesto contiguo ` +
+                `${puestosDisponibles[0]} está disponible.`;
+            } else if (puestosDisponibles.length === 2) {
+              mensaje.textContent =
+                `${mensajeReserva} Los puestos contiguos ` +
+                `${puestosDisponibles[0]} y ${puestosDisponibles[1]} ` +
+                "están disponibles.";
+            } else {
+              mensaje.textContent =
+                `${mensajeReserva} No hay puestos contiguos disponibles.`;
+            }
+          }
+
           pintarSala();
         });
 
@@ -211,15 +237,17 @@ if (typeof document !== "undefined"){
           sala = cancelarReserva(sala, f, c);
 
           if (mensaje) {
-            mensaje.textContent = `Liberaste el asiento ${letra}${c + 1}.`;
+            mensaje.textContent =
+              `Liberaste el asiento ${letra}${c + 1}.`;
           }
 
-  pintarSala();
-});
+          pintarSala();
+        });
 
-contenedor.append(boton);
+        contenedor.append(boton);
       });
     });
   };
+
   pintarSala();
 }
