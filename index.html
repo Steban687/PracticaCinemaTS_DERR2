@@ -6,25 +6,51 @@
     <title>Hello World with Typescript</title>
   </head>
   <body class="min-h-screen bg-slate-100 text-slate-900">
-    <main class="mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center gap-6 p-6">
-      <h1 class="text-4xl font-bold tracking-tight">Hello World with Typescript</h1>
-
+    <main class="mx-auto max-lg:max-w-lg flex min-h-screen max-w-2xl flex-col items-center justify-center gap-6 p-6">
+      <h1 class="text-center text-4xl font-bold tracking-tight">Hello World with Typescript</h1>
       <section class="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <img
           src="/rigo-baby.jpg"
           alt="Hello Rigo"
           class="h-64 w-full bg-slate-50 object-contain p-2"
         />
-        <div class="p-5">
-          <h2 class="text-xl font-semibold text-slate-900">Hello Rigo</h2>
+        <div class="p-6">
+          <h2 class="text-center text-xl font-semibold text-slate-900"> PROYECCION DE LA PANTALLA</h2>
           <p id="app" class="mt-2 text-sm text-slate-600"></p>
         </div>
       </section>
-      <section class="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-       <h2 class="mb-4 text-center text-xl font-semibold">Elige tu asiento</h2>
+      <section class="w-full max-w-md p-8 pl-5 pb-12 lg:overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+       <h2 class="mb-4 text-center text-xl font-semibold">ELIGE TU ASIENTO </h2>
        <div id="sala" class="grid grid-cols-11 gap-1 text-center text-xs"></div>
        <p id="mensaje" class="mt-4 text-center text-sm text-slate-600"></p>
+       <div class="flex gap-2">
+       <input type="text" maxlength="1" class="grid grid-cols-11 gap-1 text-center text-xs">
+      </div>
       </section>
+
+<section class="w-full max-w-md p-8 pl-5 pb-20 lg:overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">  <p id="counter" class="mb-4 text-center text-md font-semibold">CONTADOR DE ASIENTOS</p></section>
+      
+
+
+  <section class="w-full max-w-md p-8 pl-5 pb-15 lg:overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+       <h2 class="mb-4 text-center text-xl font-semibold">COMENTARIOS DEL APLICATIVO</h2>
+       <p id="mensaje" class="mt-4 text-center text-sm text-slate-600" ></p>
+       <form>
+  <input type="checkbox" id="RESERVAR ASIENTO">
+  <label for="RESERVAR ASIENTO"> 1 Click. Reserva el asiento y automáticamente el sistema indica sí el contiguo está disponible</label><br>
+  <input type="checkbox" id="CANCELAR RESERVA">
+  <label for="CANCELAR RESERVA"> 2 Clicks. Cancelar reserva.</label><br>
+  
+</form> 
+      </div>
+      </section>
+
+
+
+
+
+
+      
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

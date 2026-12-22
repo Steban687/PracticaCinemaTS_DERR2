@@ -13,6 +13,7 @@ export {};
 
 const Initialseat = 0;
 const Ocupatedseat= 1;
+const TotalDisponibleseats = 80;  
 
 console.log('Initialseat',Initialseat);
 console.log('Ocupatedseat',Ocupatedseat);  
@@ -219,6 +220,8 @@ if (typeof document !== "undefined") {
               mensaje.textContent =
                 `${mensajeReserva} El puesto contiguo ` +
                 `${puestosDisponibles[0]} está disponible.`;
+                 contador--;
+
             } else if (puestosDisponibles.length === 2) {
               mensaje.textContent =
                 `${mensajeReserva} Los puestos contiguos ` +
@@ -251,3 +254,5 @@ if (typeof document !== "undefined") {
 
   pintarSala();
 }
+
+let contador = 80;
