@@ -154,7 +154,30 @@ mostrarMatrizComoTabla(cancelación, "Cancelación de reserva");
 if (typeof document !== "undefined") {
   const contenedor = document.querySelector<HTMLDivElement>("#sala");
   const mensaje = document.querySelector<HTMLParagraphElement>("#mensaje");
+  const asientosDisponibles = document.querySelector<HTMLElement>(
+    "#asientos-disponibles"
+  );
+  const asientosOcupados = document.querySelector<HTMLElement>(
+    "#asientos-ocupados"
+  );
   let sala = UpdateSeats(Initialseats, Ocupatedseats);
+
+  const actualizarContadores = (): void => {
+    const asientosOcupadosTotal = sala
+      .flat()
+      .filter((asiento) => asiento === Ocupatedseat).length;
+    const asientosDisponiblesTotal = TotalDisponibleseats - asientosOcupadosTotal;
+
+    if (asientosDisponibles) {
+      asientosDisponibles.textContent =
+        `Asientos disponibles: ${asientosDisponiblesTotal}`;
+    }
+
+    if (asientosOcupados) {
+      asientosOcupados.textContent =
+        `Asientos ocupados: ${asientosOcupadosTotal}`;
+    }
+  };
 
   const crearEtiqueta = (texto: string): HTMLSpanElement => {
     const etiqueta = document.createElement("span");
@@ -220,7 +243,6 @@ if (typeof document !== "undefined") {
               mensaje.textContent =
                 `${mensajeReserva} El puesto contiguo ` +
                 `${puestosDisponibles[0]} está disponible.`;
-                 contador--;
 
             } else if (puestosDisponibles.length === 2) {
               mensaje.textContent =
@@ -234,6 +256,7 @@ if (typeof document !== "undefined") {
           }
 
           pintarSala();
+          actualizarContadores();
         });
 
         boton.addEventListener("dblclick", () => {
@@ -245,6 +268,7 @@ if (typeof document !== "undefined") {
           }
 
           pintarSala();
+          actualizarContadores();
         });
 
         contenedor.append(boton);
@@ -253,6 +277,5 @@ if (typeof document !== "undefined") {
   };
 
   pintarSala();
+  actualizarContadores();
 }
-
-let contador = 80;
